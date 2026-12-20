@@ -1,0 +1,24 @@
+---
+// One Work, Research or Play entry, built from its Markdown file.
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import EntryExtras from '../../components/sections/EntryExtras.astro';
+import { publishedEntries, type Entry } from '../../lib/content';
+import { simpleSections } from '../../lib/sections';
+
+export async function getStaticPaths() {
+  const lists = await Promise.all(simpleSections.map((s) => publishedEntries(s)));
+  return lists.flat().map((entry) => ({
+    params: { section: entry.collection, slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: Entry };
+const { Content } = await render(entry);
+---
+
+<EntryLayout entry={entry}>
+  <EntryExtras entry={entry} slot="head" />
+  <Content />
+</EntryLayout>

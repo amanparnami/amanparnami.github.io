@@ -1,0 +1,37 @@
+/* Self-hosted fonts (SIL OFL, licences in public/fonts/). Paths are relative
+   so Vite fingerprints the files and they respect the site's base path. */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../assets/fonts/atkinson-hyperlegible-next.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../assets/fonts/atkinson-hyperlegible-next-italic.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('../assets/fonts/pixelify-sans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Pixelify's 2 reads as a Z and its 5 as an S, so digits come from
+   Silkscreen instead. unicode-range means it only loads when a digit shows,
+   and size-adjust matches its digit height to Pixelify's capitals. */
+@font-face {
+  font-family: 'Pixel Digits';
+  src: url('../assets/fonts/silkscreen.ttf') format('truetype');
+  unicode-range: U+0030-0039;
+  size-adjust: 102%;
+  font-display: swap;
+}

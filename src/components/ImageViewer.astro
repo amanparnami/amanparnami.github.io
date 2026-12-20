@@ -1,0 +1,157 @@
+---
+// The large view for captioned images on an entry page. The behaviour, and
+// the button around each image, come from src/scripts/image-viewer.ts.
+import { getSite } from '../lib/content';
+
+const site = await getSite();
+---
+
+<dialog
+  class="viewer"
+  data-image-viewer
+  data-enlarge={site.enlargeLabel}
+  data-actual={site.actualSizeLabel}
+  data-fit={site.fitSizeLabel}
+  aria-labelledby="viewer-caption"
+>
+  <div class="bar">
+    <span class="count pixel-label" data-viewer-count aria-live="polite"></span>
+    <button type="button" class="pixel-label" data-viewer-size hidden>{site.actualSizeLabel}</button>
+    <button type="button" class="pixel-label" data-viewer-previous>{site.previousLabel}</button>
+    <button type="button" class="pixel-label" data-viewer-next>{site.nextLabel}</button>
+    <button type="button" class="pixel-label" data-viewer-close autofocus>{site.closeLabel}</button>
+  </div>
+  <div class="stage" data-viewer-stage><img data-viewer-picture alt="" /></div>
+  <p class="caption" id="viewer-caption" data-viewer-caption></p>
+</dialog>
+
+<script>
+  import '../scripts/image-viewer';
+</script>
+
+<style>
+  .viewer {
+    box-sizing: border-box;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-s) var(--gutter);
+    border: 0;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--space-s);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2xs);
+  }
+
+  .count {
+    margin-right: auto;
+    align-self: center;
+    color: var(--ink-muted);
+  }
+
+  .bar button {
+    min-height: 2.75rem;
+    padding: 0 var(--space-xs);
+    color: var(--ink);
+    background: var(--paper);
+    border: var(--border) solid var(--ink);
+    cursor: pointer;
+  }
+
+  .bar button[hidden] {
+    display: none;
+  }
+
+  .bar button:hover {
+    background: var(--tint);
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .stage img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  /* Actual size: the picture keeps its own pixels and the stage scrolls.
+     "safe" keeps the top left corner reachable. */
+  .stage.actual {
+    place-items: safe center;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .stage.actual img {
+    max-width: none;
+    max-height: none;
+  }
+
+  .caption {
+    justify-self: center;
+    margin: 0;
+    text-align: center;
+  }
+
+  :global(html:has(.viewer[open])) {
+    overflow: hidden;
+  }
+
+  /* The button the script puts around each image on the page. */
+  :global(.enlarge) {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    transition: transform var(--duration-quick) var(--ease-calm);
+  }
+
+  :global(.enlarge:hover) {
+    transform: translate(-2px, -2px);
+  }
+
+  /* A small plus in the corner says "this opens", on touch screens too. */
+  :global(.enlarge)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: var(--border) solid var(--ink);
+    background:
+      linear-gradient(var(--ink) 0 0) center / 12px 2px no-repeat,
+      linear-gradient(var(--ink) 0 0) center / 2px 12px no-repeat,
+      var(--paper);
+  }
+
+  @media print {
+    :global(.enlarge)::after {
+      display: none;
+    }
+  }
+</style>

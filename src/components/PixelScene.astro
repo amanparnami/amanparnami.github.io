@@ -1,0 +1,73 @@
+---
+// A short pixel-art scene for the top of a section page. It plays once on
+// load (under five seconds), then rests on its final pose. Replay runs it
+// again. With reduced motion it does not play on load: the final pose shows,
+// and Replay still plays it for a visitor who asks.
+import { buildScene, type Scene } from '../lib/scene';
+import ReplayButton from './ReplayButton.astro';
+
+interface Props {
+  id: string;
+  scene: Scene;
+  label: string; // what the finished picture shows, for screen readers
+}
+
+const { id, scene, label } = Astro.props;
+const { backdrop, layers, css } = buildScene(id, scene);
+const front = layers.filter((l) => !l.behind);
+const behind = layers.filter((l) => l.behind);
+---
+
+<style is:inline set:html={css}></style>
+
+<figure class="pixel-scene" data-pixel-scene style={`--scene-duration: ${scene.duration}s; --scene-px: ${scene.width}px`}>
+  <svg
+    viewBox={`0 0 ${scene.width} ${scene.height}`}
+    width={scene.width}
+    height={scene.height}
+    shape-rendering="crispEdges"
+    role="img"
+    aria-label={label}
+    focusable="false"
+  >
+    {
+      [behind, null, front].map((group) =>
+        group === null ? (
+          <g>{backdrop.map((p) => <path d={p.d} style={`fill: ${p.fill}`} />)}</g>
+        ) : (
+          group.map((l) => (
+            <g class="actor" style={`${l.rest}; animation-name: ${l.name}`}>
+              {l.paths.map((p) => <path d={p.d} style={`fill: ${p.fill}`} />)}
+            </g>
+          ))
+        ),
+      )
+    }
+  </svg>
+  <ReplayButton />
+</figure>
+
+<style>
+  .pixel-scene {
+    margin: 0;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+  }
+
+  /* Whole-number scaling only (x2, x3, ...): the width snaps down to a
+     multiple of the scene's own width, so every art pixel is the same size.
+     Browsers without round() fall back to the plain fitted width. */
+  svg {
+    display: block;
+    width: 100%;
+    width: max(var(--scene-px), round(down, 100%, var(--scene-px)));
+    height: auto;
+  }
+
+  .actor {
+    animation-duration: var(--scene-duration);
+    animation-timing-function: step-end;
+    animation-fill-mode: both;
+  }
+</style>

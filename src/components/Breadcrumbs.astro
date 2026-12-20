@@ -1,0 +1,71 @@
+---
+// Where you are, one level under a top page: "About / Work / This project".
+// Each step is a link back up; the last is the current page and not a link.
+import { getPage, getSite } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  /** Pages between home and this one, e.g. the Work section. */
+  trail?: { label: string; href: string }[];
+  current: string;
+}
+
+const { trail = [], current } = Astro.props;
+const site = await getSite();
+const home = await getPage('about');
+const steps = [{ label: home.data.nav ?? home.data.title, href: withBase('/') }, ...trail];
+---
+
+<nav class="breadcrumbs no-print" aria-label={site.breadcrumbLabel}>
+  <ol>
+    {
+      steps.map((step) => (
+        <li>
+          <a href={step.href}>{step.label}</a>
+        </li>
+      ))
+    }
+    <li aria-current="page">{current}</li>
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    margin-bottom: var(--space-m);
+    font-size: var(--step--1);
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* The separator is drawn, so screen readers hear only the page names. */
+  li + li::before {
+    content: '/';
+    margin-inline: var(--space-2xs);
+    color: var(--ink-muted);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  [aria-current='page'] {
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

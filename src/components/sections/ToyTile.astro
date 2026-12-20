@@ -1,0 +1,88 @@
+---
+// A toy on the Play shelf: a slightly tilted tile with a thumbnail, a line
+// about it and a big "Try it" button. The title opens its page.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import DraftBadge from '../DraftBadge.astro';
+import { getSite, resolveLink } from '../../lib/content';
+import { withBase } from '../../lib/paths';
+
+interface Props {
+  entry: CollectionEntry<'play'>;
+}
+
+const { entry } = Astro.props;
+const { title, summary, demo, thumbnail, draft } = entry.data;
+const site = await getSite();
+---
+
+<article class="toy tile">
+  {thumbnail && <Image src={thumbnail} alt="" widths={[400, 800]} sizes="(min-width: 48rem) 18rem, 100vw" class="thumb" />}
+  <h3 class="title"><a href={withBase(`/play/${entry.id}/`)}>{title}</a>{draft && <DraftBadge />}</h3>
+  <p class="summary">{summary}</p>
+  <a class="try pixel-label" href={resolveLink(demo, withBase)}>
+    {site.tryLabel} <span aria-hidden="true">▶</span><span class="visually-hidden">: {title}</span>
+  </a>
+</article>
+
+<style>
+  /* Toys sit a little askew, like things left on a shelf, and straighten
+     when you reach for one. The tilt is still, so it stays under reduced motion. */
+  .toy {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    height: 100%;
+    transform: rotate(var(--tilt, -1deg));
+    transition: transform var(--duration-quick) var(--ease-calm);
+  }
+
+  .toy:hover,
+  .toy:focus-within {
+    transform: rotate(0deg) translateY(-2px);
+  }
+
+  .thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border: var(--border) solid var(--ink);
+  }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+    margin: 0;
+    font-size: var(--step-1);
+  }
+
+  .summary {
+    margin: 0;
+  }
+
+  .try {
+    justify-self: start;
+    margin-top: var(--space-2xs);
+    padding: 0.5em 1em;
+    font-size: var(--step-0);
+    text-decoration: none;
+    color: var(--paper);
+    background: var(--ink);
+    border: var(--border) solid var(--ink);
+    box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--line);
+  }
+
+  .try:hover {
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .try:focus-visible {
+    outline-offset: 4px;
+  }
+</style>

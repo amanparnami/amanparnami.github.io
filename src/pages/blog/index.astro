@@ -1,0 +1,32 @@
+---
+// Blog: the typewriter scene, then every tag, then posts newest first.
+import PageLayout from '../../layouts/PageLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+import PixelScene from '../../components/PixelScene.astro';
+import SectionTop from '../../components/sections/SectionTop.astro';
+import { blog } from '../../art/scenes/blog/scene';
+import TagCloud from '../../components/TagCloud.astro';
+import { getPage, getSite, publishedEntries } from '../../lib/content';
+import { tagCounts } from '../../lib/tags';
+import { withBase } from '../../lib/paths';
+
+const page = await getPage('blog');
+const site = await getSite();
+const posts = await publishedEntries('blog');
+const tags = tagCounts(posts);
+---
+
+<PageLayout title={page.data.title} description={page.data.summary ?? site.stance}>
+  <SectionTop title={page.data.title} summary={page.data.summary} facets={page.data.facets}>
+    <PixelScene id="scene-blog" scene={blog} label={page.data.scene ?? page.data.title} />
+  </SectionTop>
+  <p class="feed"><a href={withBase('/rss.xml')}>{site.feedLabel}</a></p>
+  {tags.length > 0 && <TagCloud tags={tags} label={site.allTagsLabel} />}
+  <EntryList entries={posts} emptyText={site.emptyList} />
+</PageLayout>
+
+<style>
+  .feed {
+    margin-bottom: var(--space-l);
+  }
+</style>

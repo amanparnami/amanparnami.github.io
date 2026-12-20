@@ -1,0 +1,69 @@
+---
+// Research: the makerspace scene, a short research story from
+// pages/research.md, then papers and notes grouped by year.
+import PageLayout from '../../layouts/PageLayout.astro';
+import PixelScene from '../../components/PixelScene.astro';
+import SectionTop from '../../components/sections/SectionTop.astro';
+import PaperRow from '../../components/sections/PaperRow.astro';
+import { research } from '../../art/scenes/research/scene';
+import { render } from 'astro:content';
+import { getPage, getSite, publishedEntries } from '../../lib/content';
+
+const page = await getPage('research');
+const site = await getSite();
+const { Content: Journey } = await render(page);
+const papers = await publishedEntries('research');
+
+// Newest year first; within a year, newest first (already sorted).
+const years = [...new Set(papers.map((p) => p.data.date.getFullYear()))];
+---
+
+<PageLayout title={page.data.title} description={page.data.summary ?? site.stance}>
+  <SectionTop title={page.data.title} summary={page.data.summary} facets={page.data.facets}>
+    <PixelScene id="scene-research" scene={research} label={page.data.scene ?? page.data.title} />
+  </SectionTop>
+
+  <div class="prose journey"><Journey /></div>
+
+  {
+    years.map((year) => (
+      <section aria-labelledby={`year-${year}`} class="year">
+        <h2 id={`year-${year}`}>{year}</h2>
+        <ul class="papers">
+          {papers
+            .filter((p) => p.data.date.getFullYear() === year)
+            .map((entry) => (
+              <li>
+                <PaperRow entry={entry} />
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))
+  }
+</PageLayout>
+
+<style>
+  .journey {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .year {
+    margin-bottom: var(--space-xl);
+    max-width: 52rem;
+  }
+
+  .year h2 {
+    margin-bottom: var(--space-m);
+    padding-bottom: var(--space-2xs);
+    border-bottom: var(--border) solid var(--line);
+  }
+
+  .papers {
+    display: grid;
+    gap: var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

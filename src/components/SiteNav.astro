@@ -1,0 +1,70 @@
+---
+// Five short words fit at 360px, so there is no hidden menu: every link is
+// always visible and the row simply wraps if it must.
+import { blogIsLive, getPage } from '../lib/content';
+import { navOrder, sectionPath, type SectionId } from '../lib/sections';
+import { withBase } from '../lib/paths';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const current = Astro.url.pathname.slice(base.length) || '/';
+const isCurrent = (id: SectionId) => (id === 'about' ? current === '/' : current.startsWith(`/${id}`));
+
+// Blog joins the nav with its first published post, not before.
+const showBlog = await blogIsLive();
+const links = await Promise.all(
+  navOrder.filter((id) => id !== 'blog' || showBlog).map(async (id) => {
+    const page = await getPage(id);
+    return { id, label: page.data.nav ?? page.data.title, href: withBase(sectionPath(id)) };
+  }),
+);
+---
+
+<nav aria-label="Main">
+  <ul class="nav-list">
+    {
+      links.map((link) => (
+        <li>
+          <a
+            class="nav-link pixel-label"
+            href={link.href}
+            aria-current={isCurrent(link.id) ? (current === sectionPath(link.id) ? 'page' : 'true') : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(var(--space-2xs), 2vw, var(--space-m));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: none;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 2px;
+    font-size: max(var(--step--1), var(--pixel-min));
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    border-bottom: var(--border) solid transparent;
+  }
+
+  .nav-link:hover {
+    border-bottom-color: var(--control-line);
+  }
+
+  /* The current section gets a thick ink underline: shape, not colour. */
+  .nav-link[aria-current] {
+    border-bottom: 4px solid var(--ink);
+  }
+</style>

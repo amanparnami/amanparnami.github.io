@@ -1,0 +1,58 @@
+---
+// Profile links as a row of pixel icons. The list lives in site.yaml under
+// `socials`, so adding or removing a link never touches this file; the row
+// wraps to fit however many there are. Each icon is named for screen readers.
+import PixelIcon from './PixelIcon.astro';
+import { getSite } from '../lib/content';
+
+const site = await getSite();
+---
+
+{
+  site.socials.length > 0 && (
+    <nav class="social-tray" aria-label={site.socialLabel}>
+      <ul>
+        {site.socials.map((s) => (
+          <li>
+            <a href={s.url} rel="me noopener" title={s.name}>
+              <PixelIcon name={s.icon} size="1.5rem" label={s.name} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .social-tray {
+    margin-top: var(--space-m);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--ink);
+    border: var(--border) solid var(--ink);
+    background: var(--paper);
+    box-shadow: calc(var(--shadow-step) / 2) calc(var(--shadow-step) / 2) 0 var(--line);
+    transition: transform var(--duration-quick) var(--ease-calm);
+  }
+
+  a:hover {
+    transform: translate(-1px, -1px);
+    background: var(--tint);
+  }
+</style>

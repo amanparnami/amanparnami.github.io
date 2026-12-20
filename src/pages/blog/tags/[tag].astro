@@ -1,0 +1,49 @@
+---
+// Posts with one tag, newest first. Only tags on published posts get a page,
+// so a tag used only by a draft never appears on the live site.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import EntryList from '../../../components/EntryList.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import TagCloud from '../../../components/TagCloud.astro';
+import { getPage, getSite, publishedEntries, type Entry } from '../../../lib/content';
+import { tagCounts, tagSlug } from '../../../lib/tags';
+import { withBase } from '../../../lib/paths';
+
+export async function getStaticPaths() {
+  const posts = await publishedEntries('blog');
+  const tags = tagCounts(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      name: tag.name,
+      allTags: tags,
+      posts: posts.filter((post) => post.data.tags.some((t) => tagSlug(t) === tag.slug)),
+    },
+  }));
+}
+
+interface Props {
+  name: string;
+  allTags: ReturnType<typeof tagCounts>;
+  posts: Entry[];
+}
+
+const { name, allTags, posts } = Astro.props;
+const site = await getSite();
+const title = `${site.taggedLabel}: ${name}`;
+const blog = await getPage('blog');
+const tagsPage = await getPage('tags');
+const trail = [
+  { label: blog.data.nav ?? blog.data.title, href: withBase('/blog/') },
+  { label: tagsPage.data.title, href: withBase('/blog/tags/') },
+];
+const count = posts.length === 1 ? site.postCountOne : site.postCountMany.replace('{count}', String(posts.length));
+---
+
+<PageLayout title={title} description={title}>
+  <Breadcrumbs trail={trail} current={name} />
+  <PageIntro title={title} summary={count} icon="blog" />
+  <TagCloud tags={allTags} label={site.allTagsLabel} current={Astro.params.tag} />
+  <EntryList entries={posts} emptyText={site.emptyList} />
+</PageLayout>

@@ -1,0 +1,35 @@
+---
+// Heading block at the top of a section page: icon, title, summary.
+import PixelIcon from './PixelIcon.astro';
+
+interface Props {
+  title: string;
+  summary?: string;
+  icon?: string;
+}
+
+const { title, summary, icon } = Astro.props;
+---
+
+<header class="page-intro">
+  {icon && <PixelIcon name={icon} size="3.5rem" />}
+  <div>
+    <h1>{title}</h1>
+    {summary && <p class="lede">{summary}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-intro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+    align-items: start;
+    margin-bottom: var(--space-xl);
+  }
+
+  .page-intro h1 {
+    margin-bottom: var(--space-2xs);
+  }
+</style>

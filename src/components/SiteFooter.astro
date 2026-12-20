@@ -1,0 +1,77 @@
+---
+// Every page's footer: the way to reach Aman (email once chosen, and the
+// Elsewhere links), plus Resume, Bio and the feed once each has content.
+import PixelIcon from './PixelIcon.astro';
+import { blogIsLive, getPage, getSite, pageIsLive } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const site = await getSite();
+const year = new Date().getFullYear();
+const pages = [
+  { page: await getPage('resume'), href: '/resume/', live: await pageIsLive('resume') },
+  { page: await getPage('bio'), href: '/bio/', live: await pageIsLive('bio') },
+].filter((p) => p.live);
+const feedLive = await blogIsLive();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p class="muted">© {year} {site.name}.{site.footer && ` ${site.footer}`}</p>
+    <ul class="footer-links" aria-label={site.socialLabel}>
+      {/* TODO(content): contact address. Set `email` in site.yaml and it shows here. */}
+      {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      {site.socials.map((s) => <li><a href={s.url} rel="me noopener">{s.name}</a></li>)}
+      {pages.map((p) => <li><a href={withBase(p.href)}>{p.page.data.title}</a></li>)}
+      {
+        feedLive && (
+          <li>
+            <a class="feed-link" href={withBase('/rss.xml')}>
+              <PixelIcon name="rss" size="16px" />
+              <span>{site.feedLabel}</span>
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-2xl);
+    border-top: var(--border) solid var(--ink);
+    font-size: var(--step--1);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-l);
+    padding-block: var(--space-m);
+  }
+
+  .footer-inner p {
+    margin: 0;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .feed-link {
+    gap: var(--space-2xs);
+  }
+</style>

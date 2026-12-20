@@ -1,0 +1,138 @@
+---
+// "Now" on the home page: reading, listening and building, from
+// src/content/now/now.md. A block left out of that file is simply not shown.
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import PixelIcon from './PixelIcon.astro';
+import { formatDate, getSite } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const now = await getEntry('now', 'now');
+const site = await getSite();
+const data = now?.data;
+const buildingHref = data?.building?.link?.startsWith('/') ? withBase(data.building.link) : data?.building?.link;
+---
+
+{
+  data && (data.reading || data.listening || data.building) && (
+    <section class="now" aria-labelledby="now-heading">
+      <div class="now-head">
+        <h2 id="now-heading">{data.title}</h2>
+        <p class="muted">
+          {site.updatedLabel} <time datetime={data.updated.toISOString()}>{formatDate(data.updated)}</time>
+        </p>
+      </div>
+      <div class="now-grid">
+        {data.reading && (
+          <article class="now-tile tile reading">
+            <p class="now-label pixel-label"><PixelIcon name="book" size="1.25rem" />{site.readingLabel}</p>
+            <div class="reading-body">
+              {data.reading.cover && (
+                <Image src={data.reading.cover} alt="" width={120} class="cover" />
+              )}
+              <div>
+                <h3 class="now-title">
+                  {data.reading.link ? <a href={data.reading.link}>{data.reading.title}</a> : data.reading.title}
+                </h3>
+                <p class="muted">{data.reading.author}</p>
+              </div>
+            </div>
+            {data.reading.excerpt && <blockquote class="excerpt">{data.reading.excerpt}</blockquote>}
+          </article>
+        )}
+        {data.listening && (
+          <article class="now-tile tile">
+            <p class="now-label pixel-label"><PixelIcon name="music" size="1.25rem" />{site.listeningLabel}</p>
+            <h3 class="now-title">{data.listening.title}</h3>
+            <p class="muted">{data.listening.artist}</p>
+            <p><a href={data.listening.link}>{site.spotifyLabel} <span aria-hidden="true">↗</span></a></p>
+          </article>
+        )}
+        {data.building && (
+          <article class="now-tile tile">
+            <p class="now-label pixel-label"><PixelIcon name="build" size="1.25rem" />{site.buildingLabel}</p>
+            <h3 class="now-title">
+              {buildingHref ? <a href={buildingHref}>{data.building.title}</a> : data.building.title}
+            </h3>
+            <p>{data.building.summary}</p>
+          </article>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .now {
+    margin-top: var(--space-2xl);
+  }
+
+  .now-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-s);
+    margin-bottom: var(--space-m);
+  }
+
+  .now-head h2 {
+    margin: 0;
+  }
+
+  .now-head p {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  /* Reading gets the wide slot because it carries a cover and a quote. */
+  .now-grid {
+    display: grid;
+    gap: var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  @media (min-width: 64rem) {
+    .now-grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+
+  .now-tile {
+    min-width: 0;
+  }
+
+  .now-tile p {
+    margin-bottom: var(--space-2xs);
+  }
+
+  .now-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--pixel-min);
+  }
+
+  .now-title {
+    margin: var(--space-2xs) 0 var(--space-3xs);
+    font-size: var(--step-1);
+  }
+
+  .reading-body {
+    display: flex;
+    gap: var(--space-s);
+    align-items: start;
+  }
+
+  .cover {
+    width: 5rem;
+    height: auto;
+    flex: none;
+    border: var(--border) solid var(--ink);
+    image-rendering: pixelated;
+  }
+
+  .excerpt {
+    margin: var(--space-s) 0 0;
+    font-style: italic;
+  }
+</style>

@@ -1,0 +1,25 @@
+/* Printing (mainly the resume): black on white, no site chrome or buttons. */
+@media print {
+  :root {
+    --paper: #fff;
+    --ink: #000;
+    --ink-muted: #333;
+    --line: #999;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .no-print,
+  button {
+    display: none !important;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}

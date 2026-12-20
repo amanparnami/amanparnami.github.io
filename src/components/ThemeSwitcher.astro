@@ -1,0 +1,113 @@
+---
+// Radio buttons give keyboard and screen-reader support for free. A visible
+// word, "Theme", says what the icons are for; the group's accessible name is
+// the same word, so what is seen and what is heard match. Each icon keeps its
+// own name (Auto, Dawn, Noon, Night) for screen readers and as a tooltip.
+// Hidden without JavaScript, because it cannot work then (Noon shows).
+import PixelIcon from './PixelIcon.astro';
+import { getSite } from '../lib/content';
+
+const site = await getSite();
+
+const options = [
+  { value: 'auto', label: 'Auto', icon: 'auto' },
+  { value: 'dawn', label: 'Dawn', icon: 'dawn' },
+  { value: 'noon', label: 'Noon', icon: 'noon' },
+  { value: 'night', label: 'Night', icon: 'night' },
+];
+---
+
+<div class="theme-control needs-js">
+<span class="theme-word" aria-hidden="true">{site.themeLabel}</span>
+<fieldset class="theme-switcher">
+  <legend class="visually-hidden">{site.themeLabel}</legend>
+  {
+    options.map((o) => (
+      <label class="theme-option" title={o.label}>
+        <input type="radio" name="theme-choice" value={o.value} checked={o.value === 'auto'} />
+        <span class="theme-option-face pixel-label">
+          <PixelIcon name={o.icon} size="1.25rem" />
+          <span class="visually-hidden">{o.label}</span>
+        </span>
+      </label>
+    ))
+  }
+</fieldset>
+</div>
+
+<script>
+  import '../scripts/theme-switcher';
+</script>
+
+<style>
+  .theme-control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .theme-word {
+    font-size: var(--step--1);
+  }
+
+  .theme-switcher {
+    /* Captured here so the selected button can swap ink and paper for its
+       icon as well as its text. */
+    --switch-ink: var(--ink);
+    --switch-paper: var(--paper);
+    display: inline-flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    border: var(--border) solid var(--ink);
+    box-shadow: calc(var(--shadow-step) / 2) calc(var(--shadow-step) / 2) 0 var(--ink);
+  }
+
+  .theme-option {
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* The native radio stays in place for keyboard and screen readers. */
+  .theme-option input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .theme-option-face {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: var(--space-3xs);
+    font-size: var(--pixel-min);
+  }
+
+  .theme-option + .theme-option .theme-option-face {
+    border-inline-start: var(--border) solid var(--ink);
+  }
+
+  .theme-option input:hover + .theme-option-face {
+    background: var(--tint);
+  }
+
+  /* Selected is shown by inverting ink and paper, not by colour alone. */
+  .theme-option input:checked + .theme-option-face {
+    --ink: var(--switch-paper);
+    --paper: var(--switch-ink);
+    background: var(--switch-ink);
+    color: var(--switch-paper);
+  }
+
+  .theme-option input:focus-visible + .theme-option-face {
+    outline: var(--focus-ring) solid var(--ink);
+    outline-offset: 2px;
+    position: relative;
+    z-index: 1;
+  }
+</style>

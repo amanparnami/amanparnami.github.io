@@ -1,0 +1,35 @@
+---
+// The Replay button under an animation that plays once. It sits inside a
+// [data-pixel-scene] container; src/scripts/pixel-scene.ts restarts it.
+import { getSite } from '../lib/content';
+
+const site = await getSite();
+---
+
+<button type="button" class="replay needs-js pixel-label" data-replay>
+  <span aria-hidden="true">↻</span>
+  {site.replayLabel}
+</button>
+
+<script>
+  import '../scripts/pixel-scene';
+</script>
+
+<style>
+  .replay {
+    display: inline-flex;
+    gap: 0.4em;
+    align-items: center;
+    font-size: var(--pixel-min);
+    color: var(--ink-muted);
+    background: none;
+    border: var(--border) solid var(--control-line);
+    padding: 0.2em 0.6em;
+    cursor: pointer;
+  }
+
+  .replay:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+</style>

@@ -1,0 +1,150 @@
+---
+// A single project, note, experiment or post.
+import PageLayout from './PageLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DraftBadge from '../components/DraftBadge.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import TagList from '../components/TagList.astro';
+import MetaLine from '../components/MetaLine.astro';
+import CreditLine from '../components/CreditLine.astro';
+import ImageViewer from '../components/ImageViewer.astro';
+import { formatDate, getPage, getSite, type Entry } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  entry: Entry;
+}
+
+const { entry } = Astro.props;
+const { title, summary, draft } = entry.data;
+const extra = entry.data as {
+  date?: Date;
+  tags?: string[];
+  role?: string;
+  years?: string;
+  facets?: ('agency' | 'creativity' | 'body')[];
+  link?: string;
+  credit?: string;
+  creditLink?: string;
+};
+const section = await getPage(entry.collection);
+const site = await getSite();
+const sectionName = section.data.nav ?? section.data.title;
+---
+
+<PageLayout title={title} description={summary}>
+  <article class="entry">
+    <Breadcrumbs trail={[{ label: sectionName, href: withBase(`/${entry.collection}/`) }]} current={title} />
+    <header class="entry-head">
+      <p class="entry-meta muted">
+        <PixelIcon name={entry.collection} size="1.25rem" />
+        <span class="pixel-label">{section.data.nav ?? section.data.title}</span>
+        {extra.date && <span aria-hidden="true">·</span>}
+        {extra.date && <time datetime={extra.date.toISOString()}>{formatDate(extra.date)}</time>}
+        {draft && <DraftBadge />}
+      </p>
+      <h1>{title}</h1>
+      <MetaLine role={extra.role} years={extra.years} facets={extra.facets} />
+      <p class="lede">{summary}</p>
+      <CreditLine credit={extra.credit} link={extra.creditLink} />
+      <TagList tags={extra.tags ?? []} linked={entry.collection === 'blog'} />
+      <slot name="head" />
+      {extra.link && <p class="entry-link"><a href={extra.link}>{extra.link.replace(/^https?:\/\//, '')}</a></p>}
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+    <ImageViewer />
+    <slot name="after" />
+    <footer class="entry-foot">
+      <a href={withBase(`/${entry.collection}/`)}>← {site.backLink} {section.data.nav ?? section.data.title}</a>
+    </footer>
+  </article>
+</PageLayout>
+
+<style>
+  .entry {
+    max-width: var(--measure);
+  }
+
+  .entry-head {
+    padding-bottom: var(--space-m);
+    margin-bottom: var(--space-l);
+    border-bottom: var(--border) solid var(--line);
+  }
+
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  .entry-head h1 {
+    margin-bottom: var(--space-xs);
+  }
+
+  .entry-link {
+    margin-top: var(--space-s);
+  }
+
+  .entry-foot {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-m);
+    border-top: var(--border) solid var(--line);
+  }
+
+  .prose :global(h2) {
+    font-size: var(--step-2);
+  }
+
+  /* Images and videos get the same pixel frame as the cards: square ink
+     border and a hard offset shadow. They never grow past the text column. */
+  .prose :global(img),
+  .prose :global(video),
+  .prose :global(.video-embed iframe) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--border) solid var(--ink);
+    box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--ink);
+    background: var(--tint);
+  }
+
+  .prose :global(p:has(> img)) {
+    margin-block: var(--space-l) var(--space-2xs);
+  }
+
+  .prose :global(.video-embed iframe) {
+    aspect-ratio: 16 / 9;
+    image-rendering: auto;
+  }
+
+  .prose :global(figure) {
+    margin: var(--space-l) 0;
+  }
+
+  /* Images written on consecutive lines sit side by side, two or more to a
+     row as the column allows, each with its caption under it. */
+  .prose :global(.gallery) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    margin: var(--space-l) 0;
+  }
+
+  .prose :global(.gallery figure) {
+    margin: 0;
+  }
+
+  .prose :global(figcaption),
+  .prose :global(p:has(> img) + p > em:only-child),
+  .prose :global(figure + p > em:only-child) {
+    display: block;
+    margin-top: var(--space-xs);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    font-style: italic;
+  }
+</style>

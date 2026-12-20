@@ -1,0 +1,24 @@
+/* Page frame. Wide screens get a centred column; small screens get gutters. */
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--page-max));
+  margin-inline: auto;
+}
+
+.stack > * + * {
+  margin-top: var(--space-s);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-s);
+  align-items: center;
+}
+
+/* A pixel card: square corners and a hard offset shadow, like a sprite tile. */
+.tile {
+  background: var(--paper);
+  border: var(--border) solid var(--ink);
+  box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--ink);
+  padding: var(--space-m);
+}

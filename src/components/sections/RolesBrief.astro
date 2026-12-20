@@ -1,0 +1,122 @@
+---
+// Work page roles, kept short because the Resume has the full story:
+// the current role as a card, then past roles as one line each.
+import { experience, getSite, pageIsLive } from '../../lib/content';
+import { withBase } from '../../lib/paths';
+
+const site = await getSite();
+const roles = await experience();
+const resumeLive = await pageIsLive('resume');
+const current = roles.filter((r) => !r.data.end);
+const past = roles.filter((r) => r.data.end);
+const years = (start: Date, end?: Date) => {
+  const from = start.getFullYear();
+  const to = end ? end.getFullYear() : site.presentLabel;
+  return from === to ? String(from) : `${from} – ${to}`;
+};
+---
+
+{
+  current.map(({ data }) => (
+    <section class="now tile" aria-labelledby="current-role">
+      <p class="pixel-label now-label">{site.currentRoleLabel}</p>
+      <h2 id="current-role" class="now-title">
+        {data.role}, <span class="org">{data.organisation}</span>
+      </h2>
+      <p class="now-summary">{data.summary}</p>
+      <p class="muted now-meta">
+        {years(data.start)}
+        {data.location && <> · {data.location}</>}
+      </p>
+    </section>
+  ))
+}
+
+{
+  past.length > 0 && (
+    <section aria-labelledby="roles-heading" class="past">
+      <h2 id="roles-heading">{site.rolesLabel}</h2>
+      <ul>
+        {past.map(({ data }) => (
+          <li>
+            <span><span class="role">{data.role}</span>, {data.organisation}</span>
+            <span class="muted years">{years(data.start, data.end)}</span>
+          </li>
+        ))}
+      </ul>
+      {resumeLive && (
+        <p class="resume-link">
+          <a href={withBase('/resume/')}>{site.fullResumeLabel} →</a>
+        </p>
+      )}
+    </section>
+  )
+}
+
+<style>
+  .now {
+    max-width: 44rem;
+    margin-bottom: var(--space-xl);
+    padding: var(--space-m);
+  }
+
+  .now-label {
+    display: inline-block;
+    margin: 0 0 var(--space-xs);
+    padding: 0.15em 0.5em;
+    font-size: var(--pixel-min);
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .now-title {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-body);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .org {
+    font-weight: 400;
+  }
+
+  .now-summary,
+  .now-meta {
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .now-meta {
+    font-size: var(--step--1);
+  }
+
+  .past h2 {
+    margin-bottom: var(--space-s);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-xs);
+    align-items: baseline;
+  }
+
+  .role {
+    font-weight: 700;
+  }
+
+  .years {
+    font-size: var(--step--1);
+  }
+
+  .resume-link {
+    margin-top: var(--space-s);
+  }
+</style>

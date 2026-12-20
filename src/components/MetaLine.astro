@@ -1,0 +1,40 @@
+---
+// The meta line under a piece, in the mono voice: "role · years · facets".
+// Parts that a piece leaves out are skipped, with no stray dots.
+import FacetList from './FacetList.astro';
+import type { Facet } from '../lib/content-fields';
+
+interface Props {
+  role?: string;
+  years?: string;
+  facets?: Facet[];
+}
+
+const { role, years, facets = [] } = Astro.props;
+const words = [role, years].filter(Boolean);
+---
+
+{
+  (words.length > 0 || facets.length > 0) && (
+    <div class="meta-line">
+      {words.map((w, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true"> · </span>}
+          <span>{w}</span>
+        </>
+      ))}
+      {words.length > 0 && facets.length > 0 && <span aria-hidden="true"> · </span>}
+      <FacetList facets={facets} inline />
+    </div>
+  )
+}
+
+<style>
+  .meta-line {
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .meta-line :global(.facet-list) {
+    vertical-align: middle;
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+// Work: the desk scene, the current role and past roles when the experience
+// folder has any, then the pieces, newest first.
+import PageLayout from '../../layouts/PageLayout.astro';
+import PixelScene from '../../components/PixelScene.astro';
+import SectionTop from '../../components/sections/SectionTop.astro';
+import RolesBrief from '../../components/sections/RolesBrief.astro';
+import ProjectCard from '../../components/sections/ProjectCard.astro';
+import { work } from '../../art/scenes/work/scene';
+import { getPage, getSite, publishedEntries } from '../../lib/content';
+
+const page = await getPage('work');
+const site = await getSite();
+const projects = await publishedEntries('work');
+---
+
+<PageLayout title={page.data.title} description={page.data.summary ?? site.stance}>
+  <SectionTop title={page.data.title} summary={page.data.summary} facets={page.data.facets}>
+    <PixelScene id="scene-work" scene={work} label={page.data.scene ?? page.data.title} />
+  </SectionTop>
+
+  <div class="block">
+    <RolesBrief />
+  </div>
+
+  <section aria-labelledby="projects-heading" class="block">
+    <h2 id="projects-heading">{site.projectsLabel}</h2>
+    {
+      projects.length ? (
+        <ul class="projects">
+          {projects.map((entry) => (
+            <li>
+              <ProjectCard entry={entry} />
+            </li>
+          ))}
+        </ul>
+      ) : null
+    }
+  </section>
+</PageLayout>
+
+<style>
+  .block {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .block h2 {
+    margin-bottom: var(--space-m);
+  }
+
+  .projects {
+    max-width: none; /* lists default to reading width; a grid needs the page */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .projects li {
+    display: grid;
+  }
+</style>

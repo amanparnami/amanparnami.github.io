@@ -1,0 +1,50 @@
+---
+// Every page sits in this shell: head, theme script, skip link and styles.
+import '../styles/global.css';
+import themeInit from '../scripts/theme-init.js?raw';
+import { withBase } from '../lib/paths';
+import { getSite } from '../lib/content';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const site = await getSite();
+// The canonical address comes from `site` in astro.config.mjs, the one
+// setting for where the site lives, plus this page's path (base included).
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const summary = description ?? site.stance;
+---
+
+<!doctype html>
+<html lang="en" data-theme="noon">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={summary} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={summary} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <link rel="sitemap" href={withBase('/sitemap.xml')} />
+    <meta name="theme-color" content="#eaf7f8" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={site.feedLabel} href={withBase('/rss.xml')} />
+    <script is:inline set:html={themeInit} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot name="header" />
+    <main id="main">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

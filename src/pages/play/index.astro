@@ -1,0 +1,70 @@
+---
+// Play: a heading you can throw a marble at, the intro and Aman's own words
+// from pages/play.md, then a shelf of toys once there are any.
+import PageLayout from '../../layouts/PageLayout.astro';
+import FlickTitle from '../../components/FlickTitle.astro';
+import ToyTile from '../../components/sections/ToyTile.astro';
+import FacetList from '../../components/FacetList.astro';
+import { render } from 'astro:content';
+import { getPage, getSite, publishedEntries } from '../../lib/content';
+
+const page = await getPage('play');
+const site = await getSite();
+const toys = await publishedEntries('play');
+const { Content } = await render(page);
+---
+
+<PageLayout title={page.data.title} description={page.data.summary ?? site.stance}>
+  <header class="play-top">
+    <FlickTitle title={page.data.title} buttonLabel={site.flickLabel} hint={site.flickHint} />
+    {page.data.summary && <p class="lede">{page.data.summary}</p>}
+    <FacetList facets={page.data.facets} />
+  </header>
+
+  <div class="prose play-words"><Content /></div>
+
+  {
+    toys.length ? (
+      <ul class="shelf">
+        {toys.map((entry) => (
+          <li>
+            <ToyTile entry={entry} />
+          </li>
+        ))}
+      </ul>
+    ) : null
+  }
+</PageLayout>
+
+<style>
+  .play-top {
+    margin-bottom: var(--space-xl);
+  }
+
+  .play-top .lede {
+    margin: var(--space-s) 0 var(--space-s);
+  }
+
+  .play-words {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .shelf {
+    max-width: none; /* lists default to reading width; a grid needs the page */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+    margin: 0;
+    padding: var(--space-2xs);
+    list-style: none;
+  }
+
+  /* Alternate the tilt so the shelf looks hand-arranged. */
+  .shelf li:nth-child(3n + 2) {
+    --tilt: 1.2deg;
+  }
+
+  .shelf li:nth-child(3n) {
+    --tilt: -0.5deg;
+  }
+</style>

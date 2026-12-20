@@ -1,0 +1,76 @@
+---
+// Roles from src/content/experience/, newest first. Shared by Work and Resume.
+import { experience, formatSpan, getSite } from '../../lib/content';
+
+interface Props {
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { headingLevel: Heading = 'h3' } = Astro.props;
+const roles = await experience();
+const site = await getSite();
+---
+
+<ol class="roles">
+  {
+    roles.map(({ data }) => (
+      <li class="role">
+        <p class="span muted">{formatSpan(data.start, data.end, site.presentLabel)}</p>
+        <div>
+          <Heading class="role-title">
+            {data.role}, <span class="org">{data.organisation}</span>
+          </Heading>
+          <p class="summary">
+            {data.summary}
+            {data.location && <span class="muted"> · {data.location}</span>}
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .roles {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 48rem;
+  }
+
+  /* Dates in a narrow column with a timeline rule; above the role on phones. */
+  .role {
+    display: grid;
+    gap: var(--space-3xs) var(--space-m);
+    padding-left: var(--space-s);
+    border-left: var(--border) solid var(--line);
+  }
+
+  @media (min-width: 40rem) {
+    .role {
+      grid-template-columns: 10rem 1fr;
+    }
+  }
+
+  .span {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .role-title {
+    margin: 0 0 var(--space-3xs);
+    font-size: var(--step-0);
+    font-family: var(--font-body);
+    font-weight: 700;
+  }
+
+  .org {
+    font-weight: 400;
+  }
+
+  .summary {
+    margin: 0;
+  }
+</style>

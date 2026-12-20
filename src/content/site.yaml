@@ -1,0 +1,70 @@
+# Site-wide words. Change them here and every page updates.
+- id: settings
+  # The display name, in one place. TODO(content): display form is Aman's choice.
+  name: Aman Parnami
+  nowLine: Designer, HCI researcher and educator. Head of Design at GeoServe.
+  # The stance: final, approved by Aman.
+  stance: I design technology that strengthens our agency, creativity and bodies instead of eroding them.
+  # TODO(content): contact address. When chosen, add a line like:
+  #   email: name@example.com
+  # It then shows as a plain mailto: link in the footer of every page.
+  emptyList: Nothing here yet. Check back soon.
+  backLink: Back to
+  featuredLabel: Start with this project
+  taggedLabel: Tagged
+  allTagsLabel: All tags
+  newerLabel: Newer post
+  olderLabel: Older post
+  feedLabel: RSS feed
+  postCountOne: 1 post
+  postCountMany: "{count} posts"
+  readingLabel: Reading
+  listeningLabel: Listening to
+  buildingLabel: Building
+  updatedLabel: Updated
+  spotifyLabel: Open in Spotify
+  replayLabel: Replay
+  flickLabel: Flick the marble
+  flickHint: or drag it and let go
+  experienceLabel: Experience
+  projectsLabel: Roles and ventures
+  outcomeLabel: Outcome
+  presentLabel: Present
+  noteLabel: Note
+  tryLabel: Try it
+  playHereLabel: Play here
+  pdfLabel: PDF
+  doiLabel: DOI
+  videoLabel: Video
+  slidesLabel: Slides
+  downloadPdfLabel: Download PDF
+  copyLabel: Copy
+  copiedLabel: Copied
+  shortBioLabel: Short bio
+  longBioLabel: Long bio
+  downloadPhotoLabel: Download photo
+  breadcrumbLabel: Breadcrumb
+  currentRoleLabel: Now
+  rolesLabel: Roles I have played
+  fullResumeLabel: See the full resume
+  readingTime: "{minutes} min read"
+  socialLabel: Elsewhere
+  themeLabel: Theme
+  facetsLabel: Facets
+  careerLabel: Career
+  # The large view of an image.
+  enlargeLabel: "Enlarge image {n} of {total}"
+  actualSizeLabel: Actual size
+  fitSizeLabel: Fit to screen
+  previousLabel: Previous
+  nextLabel: Next
+  closeLabel: Close
+  # Profile links, shown as icons on About and as words in every page's
+  # footer. Add, remove or reorder lines.
+  socials:
+    - name: LinkedIn
+      url: https://www.linkedin.com/in/amanparnami
+      icon: linkedin
+    - name: GitHub
+      url: https://github.com/amanparnami
+      icon: github

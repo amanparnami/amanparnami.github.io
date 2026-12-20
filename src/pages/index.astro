@@ -1,0 +1,199 @@
+---
+// About is the home page. The first screen holds the name, the now line and
+// the stance beside the marble scene. Below: Aman's own words (the rhyme and
+// "One self"), the three facet cards, the career list and one piece to open.
+import { getEntry, render } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+import EntryCard from '../components/EntryCard.astro';
+import PixelScene from '../components/PixelScene.astro';
+import { about } from '../art/scenes/about/scene';
+import NowSection from '../components/NowSection.astro';
+import { getPage, getSite } from '../lib/content';
+import { withBase } from '../lib/paths';
+import SocialTray from '../components/SocialTray.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import { pageIsLive } from '../lib/content';
+
+const page = await getPage('about');
+const site = await getSite();
+const { Content } = await render(page);
+const resume = await getPage('resume');
+const bio = await getPage('bio');
+const profileLinks = [
+  { page: resume, href: '/resume/', live: await pageIsLive('resume') },
+  { page: bio, href: '/bio/', live: await pageIsLive('bio') },
+].filter((l) => l.live);
+const { facetCards = [], career = [] } = page.data;
+const featured = page.data.featured ? await getEntry(page.data.featured) : undefined;
+if (page.data.featured && !featured) {
+  throw new Error(`about.md features "${page.data.featured.id}", but there is no src/content/work/${page.data.featured.id}.md`);
+}
+---
+
+<PageLayout title={site.name} description={site.stance}>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>{site.name}</h1>
+      <p class="lede">{site.nowLine}</p>
+      <p class="stance">{site.stance}</p>
+      {
+        profileLinks.length > 0 && (
+          <p class="about-links">
+            {profileLinks.map((l) => (
+              <a class="pill pixel-label" href={withBase(l.href)}>{l.page.data.title}</a>
+            ))}
+          </p>
+        )
+      }
+      <SocialTray />
+    </div>
+    <PixelScene id="scene-about" scene={about} label={page.data.scene ?? site.name} />
+  </section>
+
+  <div class="prose own-words"><Content /></div>
+
+  {
+    facetCards.length > 0 && (
+      <section aria-labelledby="facets-heading" class="facets">
+        <h2 id="facets-heading" class="visually-hidden">{site.facetsLabel}</h2>
+        <ul class="facet-cards">
+          {facetCards.map((card) => (
+            <li class="facet-card tile">
+              <h3>
+                <PixelIcon name={`facet-${card.facet}`} size="32px" />
+                <span>{card.facet[0]!.toUpperCase() + card.facet.slice(1)}</span>
+              </h3>
+              <p>{card.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    career.length > 0 && (
+      <section aria-labelledby="career-heading" class="career">
+        <h2 id="career-heading">{site.careerLabel}</h2>
+        <ul>
+          {career.map((line) => <li>{line}</li>)}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    featured && (
+      <section class="featured" aria-labelledby="featured-heading">
+        <h2 id="featured-heading" class="pixel-label">{site.featuredLabel}</h2>
+        <EntryCard entry={featured} icon="work" headingLevel="h3" />
+      </section>
+    )
+  }
+
+  <NowSection />
+</PageLayout>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--space-l) var(--space-2xl);
+    align-items: center;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .hero :global(.pixel-scene) {
+    width: min(100%, 24rem);
+    justify-self: center;
+  }
+
+  /* On narrow screens the scene goes first and smaller, so the words are
+     still visible without scrolling. */
+  @media (max-width: 48rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .hero :global(.pixel-scene) {
+      width: min(100%, 14rem);
+      order: -1;
+      justify-self: start;
+    }
+  }
+
+  .about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+
+  .pill {
+    padding: 0.5em 1em;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--paper);
+    border: var(--border) solid var(--ink);
+    box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--line);
+  }
+
+  .pill:hover {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .stance {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    font-weight: 700;
+  }
+
+  .own-words {
+    margin-top: var(--space-2xl);
+  }
+
+  /* The rhyme keeps Aman's line breaks. */
+  .own-words :global(.rhyme) {
+    white-space: pre-line;
+  }
+
+  .facets {
+    margin-top: var(--space-xl);
+  }
+
+  .facet-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-l);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facet-card h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin: 0 0 var(--space-2xs);
+    font-size: var(--step-1);
+  }
+
+  .facet-card p {
+    margin: 0;
+  }
+
+  .career {
+    margin-top: var(--space-2xl);
+  }
+
+  .featured {
+    margin-top: var(--space-2xl);
+    max-width: 44rem;
+  }
+
+  .featured h2 {
+    margin: 0 0 var(--space-s);
+    font-size: max(var(--step--1), var(--pixel-min));
+  }
+</style>

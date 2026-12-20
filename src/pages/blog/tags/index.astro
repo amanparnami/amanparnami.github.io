@@ -1,0 +1,21 @@
+---
+// All blog tags in one place.
+import PageLayout from '../../../layouts/PageLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import TagCloud from '../../../components/TagCloud.astro';
+import { getPage, getSite, publishedEntries } from '../../../lib/content';
+import { tagCounts } from '../../../lib/tags';
+import { withBase } from '../../../lib/paths';
+
+const page = await getPage('tags');
+const site = await getSite();
+const blog = await getPage('blog');
+const tags = tagCounts(await publishedEntries('blog'));
+---
+
+<PageLayout title={page.data.title} description={page.data.summary}>
+  <Breadcrumbs trail={[{ label: blog.data.nav ?? blog.data.title, href: withBase('/blog/') }]} current={page.data.title} />
+  <PageIntro title={page.data.title} summary={page.data.summary} icon="blog" />
+  {tags.length ? <TagCloud tags={tags} label={site.allTagsLabel} /> : <p class="muted">{site.emptyList}</p>}
+</PageLayout>

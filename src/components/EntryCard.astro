@@ -1,0 +1,143 @@
+---
+// One entry in a list: the whole card is one link, named by its title.
+// Shows the entry's thumbnail when it has one, and reading time for posts.
+// Credits stay on the entry's own page, next to the notes they credit.
+import { Image } from 'astro:assets';
+import DraftBadge from './DraftBadge.astro';
+import PixelIcon from './PixelIcon.astro';
+import TagList from './TagList.astro';
+import MetaLine from './MetaLine.astro';
+import { formatDate, getSite, readingMinutes, type Entry } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  entry: Entry;
+  icon?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { entry, icon, headingLevel: Heading = 'h2' } = Astro.props;
+const { title, summary, draft } = entry.data;
+// Posts, papers and toys have a date and tags; Work pieces have a meta line.
+const { date, tags = [], role, years, facets } = entry.data as {
+  date?: Date;
+  tags?: string[];
+  role?: string;
+  years?: string;
+  facets?: ('agency' | 'creativity' | 'body')[];
+};
+const href = withBase(`/${entry.collection}/${entry.id}/`);
+const thumbnail = (entry.data as { thumbnail?: ImageMetadata }).thumbnail;
+const site = await getSite();
+const reading = entry.collection === 'blog' ? site.readingTime.replace('{minutes}', String(readingMinutes(entry.body))) : null;
+---
+
+<article class:list={['entry-card tile', { 'has-thumb': thumbnail }]}>
+  {thumbnail && <Image src={thumbnail} alt="" widths={[240, 480]} sizes="12rem" class="card-thumb" />}
+  {!thumbnail && icon && <PixelIcon name={icon} size="2rem" class="card-icon" />}
+  <div class="card-body">
+    {
+      date ? (
+        <p class="card-meta muted">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          {reading && <><span aria-hidden="true">·</span><span>{reading}</span></>}
+          {draft && <DraftBadge />}
+        </p>
+      ) : (
+        <MetaLine role={role} years={years} facets={facets} />
+      )
+    }
+    <Heading class="card-title"><a href={href}>{title}</a></Heading>
+    <p class="card-summary">{summary}</p>
+    <TagList tags={tags} linked={entry.collection === 'blog'} />
+  </div>
+</article>
+
+<style>
+  .entry-card {
+    position: relative;
+    display: flex;
+    gap: var(--space-s);
+    align-items: start;
+    transition:
+      transform var(--duration-quick) var(--ease-calm),
+      box-shadow var(--duration-quick) var(--ease-calm);
+  }
+
+  /* The title link stretches over the card so the whole tile is clickable,
+     while screen readers still hear one clear link. */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .entry-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--shadow-step) + 2px) calc(var(--shadow-step) + 2px) 0 var(--ink);
+  }
+
+  .entry-card:focus-within {
+    outline: var(--focus-ring) solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .card-title a:focus-visible {
+    outline: none;
+  }
+
+  .card-body {
+    min-width: 0;
+  }
+
+  /* Thumbnail on top on phones, beside the text on wider screens. */
+  .has-thumb {
+    flex-direction: column;
+  }
+
+  .card-thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border: var(--border) solid var(--ink);
+  }
+
+  @media (min-width: 36rem) {
+    .has-thumb {
+      flex-direction: row;
+    }
+
+    .card-thumb {
+      flex: 0 0 11rem;
+      width: 11rem;
+    }
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+    margin: 0 0 var(--space-3xs);
+    font-size: var(--step--1);
+  }
+
+  .card-title {
+    margin: 0 0 var(--space-2xs);
+    font-size: var(--step-1);
+  }
+
+  .card-summary {
+    margin-bottom: var(--space-xs);
+  }
+
+  /* Tags sit above the stretched title link, so linked tags stay clickable
+     on their own. */
+  .entry-card :global(.tag-list) {
+    position: relative;
+    z-index: 1;
+  }
+</style>

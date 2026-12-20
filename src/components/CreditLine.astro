@@ -1,0 +1,29 @@
+---
+// Credit for work made with others, shown on the piece's card and its page.
+// It sits above a card's stretched link so its own link stays clickable.
+interface Props {
+  credit?: string;
+  link?: string;
+}
+
+const { credit, link } = Astro.props;
+---
+
+{
+  credit && (
+    <p class="credit">
+      {credit}
+      {link && <> <a href={link}>{link.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></>}
+    </p>
+  )
+}
+
+<style>
+  .credit {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+</style>

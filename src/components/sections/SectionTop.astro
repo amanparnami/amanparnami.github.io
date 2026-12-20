@@ -1,0 +1,46 @@
+---
+// Top of a section page: the title and summary beside its pixel scene,
+// stacked on narrow screens with the words first.
+import FacetList from '../FacetList.astro';
+import type { Facet } from '../../lib/content-fields';
+
+interface Props {
+  title: string;
+  summary?: string;
+  facets?: Facet[];
+}
+
+const { title, summary, facets } = Astro.props;
+---
+
+<header class="section-top">
+  <div class="words">
+    <h1>{title}</h1>
+    {summary && <p class="lede">{summary}</p>}
+    <FacetList facets={facets} />
+  </div>
+  <slot />
+</header>
+
+<style>
+  .section-top {
+    display: grid;
+    gap: var(--space-s) var(--space-l);
+    align-items: end;
+    margin-bottom: var(--space-xl);
+  }
+
+  @media (min-width: 56rem) {
+    .section-top {
+      grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.6fr);
+    }
+  }
+
+  h1 {
+    margin-bottom: var(--space-2xs);
+  }
+
+  .lede {
+    margin: 0;
+  }
+</style>

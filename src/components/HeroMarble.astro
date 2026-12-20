@@ -1,0 +1,86 @@
+---
+// The big marble on the style tile. Like the section scenes, it plays once
+// (one slow swirl through the frames of marble-hero.txt, under five
+// seconds), then rests on its last frame. Replay runs it again. With reduced
+// motion it does not play on load, and Replay still plays it on request.
+import { framePaths, loadArt } from '../lib/pixel-grid';
+import ReplayButton from './ReplayButton.astro';
+
+const frames = loadArt('marble-hero', 32).map(framePaths);
+const runSeconds = 4.5;
+const last = frames.length - 1;
+
+// Keyframe percentages cannot use CSS variables, so each frame's keyframes
+// are written here: visible only in its own slot of the run. The last frame
+// stays visible to the end, matching its resting style.
+const pct = (n: number) => ((100 * n) / frames.length).toFixed(3);
+const frameKeyframes = frames
+  .map((_, i) => {
+    const off = i === last ? '' : `${pct(i + 1)}% { opacity: 0; }`;
+    return `@keyframes hero-frame-${i} { 0% { opacity: 0; } ${pct(i)}% { opacity: 1; } ${off} 100% { opacity: ${i === last ? 1 : 0}; } }`;
+  })
+  .join('\n');
+---
+
+<style is:inline set:html={frameKeyframes}></style>
+
+<figure class="hero-marble-wrap" data-pixel-scene style={`--run: ${runSeconds}s`}>
+  <svg
+    class="hero-marble"
+    viewBox="0 0 32 32"
+    width="32"
+    height="32"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {
+      frames.map((paths, i) => (
+        <g class="frame" style={`animation-name: hero-frame-${i}; opacity: ${i === last ? 1 : 0}`}>
+          {paths.map((p) => (
+            <path d={p.d} style={`fill: ${p.fill}`} class:list={{ glint: p.fill === 'var(--glint)' }} />
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+  <ReplayButton />
+</figure>
+
+<style>
+  .hero-marble-wrap {
+    margin: 0;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+  }
+
+  /* Whole-number scaling, like the scenes: snaps down to a multiple of 32px. */
+  .hero-marble {
+    width: min(100%, var(--marble-size, 16rem));
+    width: max(32px, round(down, min(100%, var(--marble-size, 16rem)), 32px));
+    height: auto;
+    aspect-ratio: 1;
+    /* Hard offset shadow, like the pixel cards, so the marble sits on the page. */
+    filter: drop-shadow(var(--shadow-step) var(--shadow-step) 0 var(--line));
+  }
+
+  /* One run, each frame in its own slot. Step-end timing makes each change a
+     crisp pixel swap, not a cross-fade. The resting style (inline) is the
+     last frame, so the marble ends there and that is what reduced motion shows. */
+  .frame {
+    animation-duration: var(--run);
+    animation-timing-function: step-end;
+    animation-iteration-count: 1;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+
+  /* The glint breathes once during the run, then rests at full strength. */
+  .glint {
+    animation: breathe var(--run) var(--ease-calm) 1;
+  }
+</style>

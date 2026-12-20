@@ -1,0 +1,12 @@
+/* One switch for every animation on the site: still for those who ask. */
+/* A scene a visitor chose to replay (data-requested) is the one exception:
+   motion they asked for. */
+@media (prefers-reduced-motion: reduce) {
+  *:not([data-requested] *),
+  *:not([data-requested] *)::before,
+  *:not([data-requested] *)::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

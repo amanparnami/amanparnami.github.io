@@ -1,0 +1,82 @@
+/* Reset and element defaults. Order of imports: fonts, tokens, base, the rest. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+html[data-theme='night'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--leading-body);
+  color: var(--ink);
+  background-color: var(--paper);
+  overflow-wrap: break-word;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--control-line);
+  transition: text-decoration-color var(--duration-quick) var(--ease-calm);
+}
+
+a:hover {
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 3px;
+}
+
+/* Focus is always ink, never glint, so it is visible in every theme. */
+:focus-visible {
+  outline: var(--focus-ring) solid var(--ink);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-s);
+  top: -100px;
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-pixel);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: var(--space-s);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Elements that only work with JavaScript stay hidden until it runs. */
+html:not(.has-js) .needs-js {
+  display: none;
+}

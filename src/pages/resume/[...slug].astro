@@ -1,0 +1,79 @@
+---
+// Resume: a web version that prints cleanly, plus the PDF to download.
+// Roles come from src/content/experience/, the rest from pages/resume.md.
+import { render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ExperienceList from '../../components/sections/ExperienceList.astro';
+import { pageIsLive, getPage, getSite, resolveLink } from '../../lib/content';
+import { withBase } from '../../lib/paths';
+
+// Built only while this page is live (see pageIsLive): a draft page is left
+// out of the published site entirely, rather than shown empty.
+export async function getStaticPaths() {
+  return (await pageIsLive('resume')) ? [{ params: { slug: undefined } }] : [];
+}
+
+const page = await getPage('resume');
+const site = await getSite();
+const { Content } = await render(page);
+---
+
+<PageLayout title={page.data.title} description={page.data.summary ?? site.stance}>
+  <article class="resume">
+    <Breadcrumbs current={page.data.title} />
+    <header class="resume-head">
+      <h1>{site.name}</h1>
+      {page.data.summary && <p class="lede">{page.data.summary}</p>}
+      {
+        page.data.pdf && (
+          <a class="download pixel-label no-print" href={resolveLink(page.data.pdf, withBase)} download>
+            {site.downloadPdfLabel}
+          </a>
+        )
+      }
+    </header>
+    <section aria-labelledby="experience-heading">
+      <h2 id="experience-heading">{site.experienceLabel}</h2>
+      <ExperienceList />
+    </section>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</PageLayout>
+
+<style>
+  .resume {
+    max-width: 48rem;
+  }
+
+  .resume-head {
+    margin-bottom: var(--space-xl);
+  }
+
+  .download {
+    display: inline-block;
+    margin-top: var(--space-s);
+    padding: 0.5em 1em;
+    text-decoration: none;
+    color: var(--paper);
+    background: var(--ink);
+    border: var(--border) solid var(--ink);
+    box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--line);
+  }
+
+  .download:hover {
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  section,
+  .prose :global(h2) {
+    margin-top: var(--space-xl);
+  }
+
+  h2 {
+    margin-bottom: var(--space-m);
+  }
+</style>

@@ -1,0 +1,82 @@
+/*
+  Design tokens: the only place colours, type and spacing are defined.
+  Each theme is a duotone (paper + ink) plus a glint for decoration only.
+  Derived colours are mixed from paper and ink so a theme is three values.
+  Contrast checked in December 2026 (WCAG 2.x ratios on paper):
+    ink         Dawn 12.4  Noon 12.7  Night 15.7
+    ink-muted   Dawn  6.5  Noon  6.7  Night  9.8   (78% ink)
+    control-line Dawn 3.8  Noon  3.9  Night  6.2   (60% ink, 3:1 for UI edges)
+*/
+
+/* Noon is the default so the site still has a theme with JavaScript off. */
+:root,
+[data-theme='noon'] {
+  --paper: #eaf7f8;
+  --ink: #0e2a5c;
+  --glint: #12a3a8;
+}
+
+[data-theme='dawn'] {
+  --paper: #fbede6;
+  --ink: #3b1f4a;
+  --glint: #e4694c;
+}
+
+[data-theme='night'] {
+  --paper: #0e1030;
+  --ink: #e8ecff;
+  --glint: #5fe0c6;
+}
+
+:root,
+[data-theme] {
+  --ink-muted: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  --control-line: color-mix(in srgb, var(--ink) 60%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --tint: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  /* Mid tone for pixel art shading only. */
+  --pixel-mid: color-mix(in srgb, var(--ink) 45%, var(--paper));
+  --glint-soft: color-mix(in srgb, var(--glint) 35%, var(--paper));
+
+  color: var(--ink);
+  background-color: var(--paper);
+}
+
+:root {
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-pixel: 'Pixel Digits', 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+
+  /* Fluid type: 360px viewport at the low end, 1440px at the high end. */
+  --step--1: clamp(0.875rem, 0.85rem + 0.1vw, 0.95rem);
+  --step-0: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --step-1: clamp(1.25rem, 1.17rem + 0.4vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.35rem + 0.7vw, 2rem);
+  --step-3: clamp(1.875rem, 1.6rem + 1.3vw, 2.75rem);
+  --step-4: clamp(2.25rem, 1.8rem + 2.2vw, 3.75rem);
+  /* Pixel font never goes below this, or its letterforms break up. */
+  --pixel-min: 0.875rem;
+
+  --leading-body: 1.6;
+  --leading-tight: 1.15;
+  --measure: 66ch;
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: clamp(3rem, 2rem + 4vw, 5rem);
+  --gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem);
+  --page-max: 72rem;
+
+  /* Pixel-art feel: square corners and hard, offset shadows, no blur. */
+  --border: 2px;
+  --radius: 0;
+  --shadow-step: 4px;
+  --focus-ring: 3px;
+
+  --ease-calm: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-quick: 160ms;
+}

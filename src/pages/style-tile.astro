@@ -1,0 +1,142 @@
+---
+// Living design reference: every theme side by side, type, icons, marble.
+// Not linked from the nav and kept out of search engines. Its sample copy is
+// the one agreed exception to "no copy in components".
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroMarble from '../components/HeroMarble.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+import ThemePanel from '../components/style-tile/ThemePanel.astro';
+
+const icons = ['about', 'work', 'research', 'play', 'blog', 'dawn', 'noon', 'night', 'rss'];
+const steps = [
+  { token: '--step-4', tag: 'Heading 1' },
+  { token: '--step-3', tag: 'Heading 2' },
+  { token: '--step-2', tag: 'Heading 3' },
+  { token: '--step-1', tag: 'Heading 4 / lede' },
+];
+---
+
+<BaseLayout title="Style tile" description="Design reference for the site." noindex>
+  <div class="wrap tile-page">
+    <header class="tile-intro">
+      <p class="pixel-label muted">Milestone 2 · design reference</p>
+      <h1>Style tile</h1>
+      <p class="lede">
+        A glass marble held to the light, drawn in pixels. Three duotones of paper and ink, and one glint
+        that only ever decorates.
+      </p>
+      <ThemeSwitcher />
+    </header>
+
+    <section aria-labelledby="marble-heading" class="marble-stage">
+      <HeroMarble />
+      <div>
+        <h2 id="marble-heading">Hero marble</h2>
+        <p>
+          32 by 32 pixels, six frames. On load the swirl turns once and a thin crescent of glint, a
+          window reflected in the glass, breathes once; then the marble rests on its last frame.
+          Replay plays it again. With reduced motion turned on it starts at rest.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="themes-heading">
+      <h2 id="themes-heading">Three themes</h2>
+      <p>The switcher above changes the whole page. These panels always show each theme.</p>
+      <div class="panels">
+        <ThemePanel theme="dawn" name="Dawn" marble="Carnelian" hours="05:00 to 10:59" />
+        <ThemePanel theme="noon" name="Noon" marble="Aqua cat's-eye" hours="11:00 to 17:59" />
+        <ThemePanel theme="night" name="Night" marble="Galaxy" hours="18:00 to 04:59" />
+      </div>
+    </section>
+
+    <section aria-labelledby="type-heading">
+      <h2 id="type-heading">Type</h2>
+      <p>
+        Headings and labels use Pixelify Sans. Body text uses Atkinson Hyperlegible Next, drawn for
+        readability. Sizes scale smoothly from a 360px phone to a 1440px desktop.
+      </p>
+      <ul class="type-scale">
+        {steps.map((s) => <li class="pixel-type" style={`font-size: var(${s.token})`}>{s.tag}</li>)}
+        <li class="pixel-type" style="font-size: var(--step-2)">Digits 0123456789 · 2026</li>
+        <li class="pixel-label">Label · smallest pixel size · 2 5 0</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="icons-heading">
+      <h2 id="icons-heading">Icons</h2>
+      <p>Each one is a 16 by 16 text grid in <code>src/art/</code>, shown here at three sizes.</p>
+      <ul class="icon-grid">
+        {
+          icons.map((name) => (
+            <li>
+              <PixelIcon name={name} size="1rem" />
+              <PixelIcon name={name} size="2rem" />
+              <PixelIcon name={name} size="4rem" />
+              <span class="pixel-label">{name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .tile-page {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  .tile-intro {
+    margin-bottom: var(--space-xl);
+  }
+
+  .marble-stage {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .marble-stage :global(.hero-marble) {
+    --marble-size: 20rem;
+    justify-self: center;
+  }
+
+  .panels {
+    display: grid;
+    gap: var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .type-scale,
+  .icon-grid {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+
+  .pixel-type {
+    font-family: var(--font-pixel);
+    line-height: var(--leading-tight);
+    margin-bottom: var(--space-xs);
+  }
+
+  .icon-grid {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+
+  .icon-grid li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-xs);
+  }
+
+  .icon-grid .pixel-label {
+    flex-basis: 100%;
+  }
+</style>

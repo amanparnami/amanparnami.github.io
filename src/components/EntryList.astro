@@ -1,0 +1,37 @@
+---
+import EntryCard from './EntryCard.astro';
+import type { Entry } from '../lib/content';
+
+interface Props {
+  entries: Entry[];
+  icon?: string;
+  emptyText: string;
+}
+
+const { entries, icon, emptyText } = Astro.props;
+---
+
+{
+  entries.length ? (
+    <ul class="entry-list">
+      {entries.map((entry) => (
+        <li>
+          <EntryCard entry={entry} icon={icon} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="muted">{emptyText}</p>
+  )
+}
+
+<style>
+  .entry-list {
+    display: grid;
+    gap: var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 48rem;
+  }
+</style>

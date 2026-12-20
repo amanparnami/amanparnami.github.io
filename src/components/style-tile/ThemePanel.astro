@@ -1,0 +1,141 @@
+---
+// One theme shown in full on the style tile, whatever the page theme is.
+import PixelIcon from '../PixelIcon.astro';
+
+interface Props {
+  theme: 'dawn' | 'noon' | 'night';
+  name: string;
+  marble: string;
+  hours: string;
+}
+
+const { theme, name, marble, hours } = Astro.props;
+const swatches = [
+  { token: '--paper', label: 'Paper' },
+  { token: '--ink', label: 'Ink' },
+  { token: '--ink-muted', label: 'Muted ink' },
+  { token: '--glint', label: 'Glint · decoration only' },
+];
+---
+
+<article class="theme-panel" data-theme={theme}>
+  <header class="panel-head">
+    <PixelIcon name={theme} size="2.5rem" />
+    <div>
+      <h3>{name}</h3>
+      <p class="pixel-label muted">{marble} · {hours}</p>
+    </div>
+  </header>
+
+  <ul class="swatches">
+    {
+      swatches.map((s) => (
+        <li>
+          <span class="chip" style={`background: var(${s.token})`} />
+          <span>{s.label}</span>
+          <code class="hex" data-token={s.token} />
+        </li>
+      ))
+    }
+  </ul>
+
+  <p>
+    Body text sits in ink on paper. Here is <a href="#themes-heading">a link</a>, underlined so it never
+    relies on colour.
+  </p>
+  <p class="muted">Muted ink, for dates and secondary notes.</p>
+
+  <div class="tile sample-card">
+    <PixelIcon name="work" size="2rem" />
+    <div>
+      <p class="pixel-label">Work</p>
+      <p class="card-title"><a href="#themes-heading">A sample project card</a></p>
+    </div>
+  </div>
+
+  <div class="icon-row" aria-hidden="true">
+    {['about', 'research', 'play', 'blog', 'rss'].map((n) => <PixelIcon name={n} size="1.5rem" />)}
+  </div>
+</article>
+
+<script>
+  // Shows the actual computed colour of each token, so the tile never
+  // disagrees with tokens.css.
+  // Mixed colours come back as color(srgb 0-1 ...), plain ones as rgb(0-255 ...).
+  const toHex = (value: string) => {
+    const scale = value.startsWith('color(') ? 255 : 1;
+    const nums = value.match(/[\d.]+/g)?.slice(0, 3).map((n) => Math.round(Number(n) * scale)) ?? [];
+    return '#' + nums.map((n) => n.toString(16).padStart(2, '0')).join('');
+  };
+  document.querySelectorAll<HTMLElement>('.hex').forEach((el) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${el.dataset.token})`;
+    el.append(probe);
+    el.textContent = toHex(getComputedStyle(probe).color);
+  });
+</script>
+
+<style>
+  .theme-panel {
+    padding: var(--space-m);
+    border: var(--border) solid var(--ink);
+    min-width: 0;
+  }
+
+  .panel-head {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    margin-bottom: var(--space-s);
+  }
+
+  .panel-head h3 {
+    margin: 0;
+  }
+
+  .panel-head p {
+    margin: 0;
+  }
+
+  .swatches {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  .swatches li {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr auto;
+    gap: var(--space-2xs);
+    align-items: center;
+  }
+
+  .chip {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: var(--border) solid var(--ink);
+  }
+
+  .sample-card {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    margin-block: var(--space-m);
+  }
+
+  .sample-card p {
+    margin: 0;
+  }
+
+  .card-title {
+    font-weight: 700;
+  }
+
+  .icon-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+</style>

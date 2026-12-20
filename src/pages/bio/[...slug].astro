@@ -1,0 +1,135 @@
+---
+// For organisers: a photo to download and a short and a long bio, each with
+// a copy button. Words and photo come from src/content/pages/bio.md.
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { pageIsLive, getPage, getSite } from '../../lib/content';
+
+// Built only while this page is live (see pageIsLive): a draft page is left
+// out of the published site entirely, rather than shown empty.
+export async function getStaticPaths() {
+  return (await pageIsLive('bio')) ? [{ params: { slug: undefined } }] : [];
+}
+
+const page = await getPage('bio');
+const site = await getSite();
+const { Content } = await render(page);
+const { photo, photoAlt, photoCredit, shortBio } = page.data;
+---
+
+<PageLayout title={page.data.title} description={page.data.summary ?? site.stance}>
+  <Breadcrumbs current={page.data.title} />
+  <h1>{page.data.title}</h1>
+  {page.data.summary && <p class="lede">{page.data.summary}</p>}
+
+  <div class="bio">
+    {
+      photo && (
+        <figure class="photo">
+          <Image src={photo} alt={photoAlt ?? site.name} widths={[320, 640]} sizes="(min-width: 48rem) 18rem, 100vw" />
+          <figcaption>
+            <a href={photo.src} download>{site.downloadPhotoLabel}</a>
+            {photoCredit && <span class="muted"> · {photoCredit}</span>}
+          </figcaption>
+        </figure>
+      )
+    }
+    <div class="texts" data-copy-group>
+      {
+        shortBio && (
+          <section aria-labelledby="short-heading" class="bio-text">
+            <div class="bio-head">
+              <h2 id="short-heading">{site.shortBioLabel}</h2>
+              <button type="button" class="pixel-label needs-js" data-copy="short-bio" data-done={site.copiedLabel}>{site.copyLabel}</button>
+            </div>
+            <p id="short-bio">{shortBio}</p>
+          </section>
+        )
+      }
+      <section aria-labelledby="long-heading" class="bio-text">
+        <div class="bio-head">
+          <h2 id="long-heading">{site.longBioLabel}</h2>
+          <button type="button" class="pixel-label needs-js" data-copy="long-bio" data-done={site.copiedLabel}>{site.copyLabel}</button>
+        </div>
+        <div id="long-bio" class="prose"><Content /></div>
+      </section>
+      <p class="visually-hidden" role="status" data-copy-status></p>
+    </div>
+  </div>
+</PageLayout>
+
+<script>
+  import '../../scripts/copy-text';
+</script>
+
+<style>
+  .bio {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .bio {
+      grid-template-columns: 18rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .photo {
+    margin: 0;
+    max-width: 18rem;
+  }
+
+  .photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    border: var(--border) solid var(--ink);
+    box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--line);
+  }
+
+  figcaption {
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .texts {
+    display: grid;
+    gap: var(--space-xl);
+    max-width: var(--measure);
+  }
+
+  .bio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-s);
+    padding-bottom: var(--space-2xs);
+    border-bottom: var(--border) solid var(--line);
+  }
+
+  .bio-head h2 {
+    margin: 0;
+  }
+
+  .bio-head button {
+    min-height: 2.75rem;
+    padding: 0 1em;
+    font-size: var(--pixel-min);
+    color: var(--ink);
+    background: var(--paper);
+    border: var(--border) solid var(--ink);
+    box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--line);
+    cursor: pointer;
+  }
+
+  .bio-text > p {
+    margin: 0;
+  }
+</style>

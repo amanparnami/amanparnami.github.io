@@ -1,0 +1,66 @@
+---
+// Newer and older post links at the end of a blog post.
+import { getSite, type Entry } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  newer?: Entry;
+  older?: Entry;
+}
+
+const { newer, older } = Astro.props;
+const site = await getSite();
+---
+
+{
+  (newer || older) && (
+    <nav class="post-nav" aria-label="More posts">
+      {newer && (
+        <a class="post-nav-link tile" href={withBase(`/blog/${newer.id}/`)} rel="prev">
+          <span class="pixel-label muted">← {site.newerLabel}</span>
+          <span class="post-nav-title">{newer.data.title}</span>
+        </a>
+      )}
+      {older && (
+        <a class="post-nav-link tile older" href={withBase(`/blog/${older.id}/`)} rel="next">
+          <span class="pixel-label muted">{site.olderLabel} →</span>
+          <span class="post-nav-title">{older.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .post-nav {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    margin-top: var(--space-xl);
+  }
+
+  .post-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: var(--space-s);
+    text-decoration: none;
+  }
+
+  .older {
+    text-align: end;
+    grid-column: -2;
+  }
+
+  .post-nav-title {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .post-nav-link:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--shadow-step) + 2px) calc(var(--shadow-step) + 2px) 0 var(--ink);
+  }
+</style>

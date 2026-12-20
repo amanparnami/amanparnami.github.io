@@ -1,0 +1,122 @@
+---
+// Play page title as a toy: a marble rests beside the heading. Drag and let
+// go to throw it, or press the button; it bounces off the letters. Nothing
+// moves until a visitor asks. Without JavaScript it is a plain heading.
+import { framePaths } from '../lib/pixel-grid';
+import { eyeShifts, marbleRollFrames, rollSteps } from '../lib/marble-roll';
+
+interface Props {
+  title: string;
+  buttonLabel: string;
+  hint: string;
+}
+
+const { title, buttonLabel, hint } = Astro.props;
+const frames = marbleRollFrames().map(framePaths);
+// Frame order is angle by angle, three eye heights each; level eyes first shown.
+const restFrame = eyeShifts.indexOf(0);
+---
+
+<div class="flick" data-flick>
+  <h1 class="flick-title">
+    <span class="visually-hidden">{title}</span>
+    <span aria-hidden="true">{[...title].map((ch) => <span class="flick-letter">{ch}</span>)}</span>
+  </h1>
+  <svg
+    class="flick-marble needs-js"
+    data-flick-marble
+    data-roll-steps={rollSteps}
+    data-eye-shifts={eyeShifts.length}
+    viewBox="0 0 10 10"
+    width="10"
+    height="10"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {
+      frames.map((paths, i) => (
+        <g class:list={['roll-frame', { 'is-on': i === restFrame }]}>
+          {paths.map((p) => <path d={p.d} style={`fill: ${p.fill}`} />)}
+        </g>
+      ))
+    }
+  </svg>
+  <p class="flick-controls needs-js">
+    <button type="button" class="pixel-label" data-flick-button>{buttonLabel}</button>
+    <span class="muted">{hint}</span>
+  </p>
+</div>
+
+<script>
+  import '../scripts/flick-title';
+</script>
+
+<style>
+  .flick {
+    --marble: 40px; /* the 10px marble at x4 */
+    position: relative;
+    /* A little head room; bigger throws arc above the stage (see the script). */
+    padding-top: var(--marble);
+  }
+
+  .flick-title {
+    margin: 0;
+    font-size: clamp(3rem, 12vw, 6rem);
+    line-height: 1;
+  }
+
+  .flick-letter {
+    display: inline-block;
+  }
+
+  /* A struck letter dips by a step, then springs back. */
+  .flick-letter.is-hit {
+    transform: translateY(0.08em);
+  }
+
+  .flick-marble {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--marble);
+    height: var(--marble);
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    z-index: 1;
+    filter: drop-shadow(3px 3px 0 var(--line));
+  }
+
+  .roll-frame:not(.is-on) {
+    display: none;
+  }
+
+  .flick-marble.is-held {
+    cursor: grabbing;
+  }
+
+  .flick-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    margin: var(--space-s) 0 0;
+    font-size: var(--step--1);
+  }
+
+  .flick-controls button {
+    font-size: var(--pixel-min);
+    color: var(--ink);
+    background: var(--paper);
+    border: var(--border) solid var(--ink);
+    box-shadow: var(--shadow-step) var(--shadow-step) 0 var(--line);
+    padding: 0.35em 0.8em;
+    cursor: pointer;
+  }
+
+  .flick-controls button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--line);
+  }
+</style>

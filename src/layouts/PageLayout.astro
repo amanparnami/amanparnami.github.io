@@ -1,0 +1,31 @@
+---
+// Standard page: base shell plus header and footer.
+import BaseLayout from './BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { getSite } from '../lib/content';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const site = await getSite();
+const { title, description = site.stance, noindex = false } = Astro.props;
+const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
+---
+
+<BaseLayout title={fullTitle} description={description} noindex={noindex}>
+  <SiteHeader slot="header" />
+  <div class="wrap page-body">
+    <slot />
+  </div>
+  <SiteFooter slot="footer" />
+</BaseLayout>
+
+<style>
+  .page-body {
+    padding-top: var(--space-xl);
+  }
+</style>

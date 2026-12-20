@@ -1,0 +1,102 @@
+---
+// A Work piece: thumbnail, title, the meta line (role · years · facets), a
+// one-line summary, and the outcome and tags when it has them. The whole card
+// is one link, named by its title. Credits stay on the piece's own page, next
+// to the notes they credit, so the overview reads short.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import DraftBadge from '../DraftBadge.astro';
+import TagList from '../TagList.astro';
+import MetaLine from '../MetaLine.astro';
+import { getSite } from '../../lib/content';
+import { withBase } from '../../lib/paths';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+}
+
+const { entry } = Astro.props;
+const { title, summary, role, years, facets, outcome, thumbnail, tags = [], draft } = entry.data;
+const site = await getSite();
+---
+
+<article class="project tile">
+  {thumbnail && <Image src={thumbnail} alt="" widths={[400, 800]} sizes="(min-width: 48rem) 22rem, 100vw" class="thumb" />}
+  <div class="body">
+    <h3 class="title"><a href={withBase(`/work/${entry.id}/`)}>{title}</a>{draft && <DraftBadge />}</h3>
+    <MetaLine role={role} years={years} facets={facets} />
+    <p class="summary">{summary}</p>
+    {outcome && <p class="outcome"><span class="pixel-label">{site.outcomeLabel}</span> {outcome}</p>}
+    <TagList tags={tags} />
+  </div>
+</article>
+
+<style>
+  .project {
+    position: relative;
+    display: grid;
+    align-content: start;
+    padding: 0;
+    overflow: hidden;
+    transition:
+      transform var(--duration-quick) var(--ease-calm),
+      box-shadow var(--duration-quick) var(--ease-calm);
+  }
+
+  .project:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--shadow-step) + 2px) calc(var(--shadow-step) + 2px) 0 var(--ink);
+  }
+
+  .project:focus-within {
+    outline: var(--focus-ring) solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border-bottom: var(--border) solid var(--ink);
+  }
+
+  /* The same space on every side, so the title never sits tight to the top
+     edge when a piece has no thumbnail. */
+  .body {
+    padding: var(--space-s);
+  }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+    margin: 0 0 var(--space-3xs);
+    font-size: var(--step-1);
+  }
+
+  /* The title link covers the card, so the whole tile is clickable. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .title a:focus-visible {
+    outline: none;
+  }
+
+  .summary,
+  .outcome {
+    margin: 0 0 var(--space-xs);
+  }
+
+  .outcome .pixel-label {
+    display: block;
+    font-size: var(--pixel-min);
+    color: var(--ink-muted);
+  }
+</style>

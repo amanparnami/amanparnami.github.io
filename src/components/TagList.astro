@@ -1,0 +1,62 @@
+---
+// Tags as small pixel labels. Pass `linked` to make them links to their
+// tag pages (blog only, since only the blog has tag pages).
+import { withBase } from '../lib/paths';
+import { tagPath } from '../lib/tags';
+
+interface Props {
+  tags: string[];
+  linked?: boolean;
+}
+
+const { tags, linked = false } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class="tag-list" aria-label="Tags">
+      {tags.map((tag) => (
+        <li>
+          {linked ? (
+            <a class="tag pixel-label" href={withBase(tagPath(tag))}>{tag}</a>
+          ) : (
+            <span class="tag pixel-label">{tag}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0.1rem var(--space-2xs);
+    border: var(--border) solid var(--control-line);
+    font-size: var(--pixel-min);
+  }
+
+  /* Linked tags are buttons-in-a-row: a solid border and an inverted hover,
+     so they read as links without relying on colour. */
+  a.tag {
+    border-color: var(--ink);
+    text-decoration: none;
+    min-height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  a.tag:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+</style>

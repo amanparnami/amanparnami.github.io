@@ -1,0 +1,53 @@
+---
+// Facet labels (agency, creativity, body): a small pixel glyph and the word,
+// so each is told apart by shape and name, never by colour alone. Labels
+// only for now; later they may link pieces across pages.
+import PixelIcon from './PixelIcon.astro';
+import { getSite } from '../lib/content';
+import type { Facet } from '../lib/content-fields';
+
+interface Props {
+  facets?: Facet[];
+  inline?: boolean; // inside a meta line, without its own list styling
+}
+
+const { facets = [], inline = false } = Astro.props;
+const site = await getSite();
+---
+
+{
+  facets.length > 0 && (
+    <ul class:list={['facet-list', { inline }]} aria-label={site.facetsLabel}>
+      {facets.map((facet) => (
+        <li class="facet">
+          <PixelIcon name={`facet-${facet}`} size="16px" />
+          <span>{facet}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .facet-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-pixel);
+    font-size: max(var(--step--1), var(--pixel-min));
+    color: var(--ink-muted);
+  }
+
+  .facet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .facet :global(.pixel-icon) {
+    color: var(--ink);
+  }
+</style>
