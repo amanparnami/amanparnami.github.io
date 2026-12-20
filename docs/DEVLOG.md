@@ -3,6 +3,13 @@
 Newest first. Each entry: what changed, decisions, open questions, and
 evidence for the acceptance checklist.
 
+## 2026-12-20 · branch and release on GitHub
+
+- The `new-site` branch is on GitHub. Pushing to it publishes nothing.
+- The old site is released as v1.0.0.
+- Still to do before going live: content updates, the Pages setting, the pull
+  request and the merge.
+
 ## 2026-12-20 · publishing workflow
 
 ### What changed
