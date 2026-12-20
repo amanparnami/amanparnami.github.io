@@ -1,0 +1,64 @@
+# Checks the site, then publishes it to GitHub Pages.
+# - A pull request into master: checks only, nothing is published.
+# - A push or merge to master: checks, then publishes.
+# If a check fails, the live site stays as it was.
+name: Publish site
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  # Adds a "Run workflow" button on the Actions tab, to publish again by hand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check types and templates
+        run: npm run check
+
+      # Also builds the real site into dist/, which is what gets published.
+      - name: Build and check links
+        run: npm run check:links
+
+      - name: Save the built site for publishing
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # One publish at a time; a running one is allowed to finish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

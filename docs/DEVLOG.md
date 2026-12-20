@@ -3,6 +3,27 @@
 Newest first. Each entry: what changed, decisions, open questions, and
 evidence for the acceptance checklist.
 
+## 2026-12-20 · publishing workflow
+
+### What changed
+- `.github/workflows/publish.yml`: a pull request into `master` runs the type
+  check, the build and the link check. A push or merge to `master` runs the
+  same checks, then publishes to GitHub Pages. A failed check leaves the live
+  site as it was.
+- README section 6: first-time steps, publishing a change, and going back.
+
+### Decisions
+- Only GitHub's own actions, at their current major versions. Node 26.
+- Set the Pages source to GitHub Actions before merging, or the live site
+  would break.
+- The new site is not live yet: content updates come first. Before the merge,
+  the old site on `master` gets a release so it can be found again.
+
+### Checks
+The workflow's commands pass in a clean copy on Node 26. A broken link and a
+wrong facet each stop it. Linux packages for every native dependency install
+from the lockfile. Not checked: a real run on GitHub, which needs a push.
+
 ## 2026-12-20 · review round 3
 
 ### What changed

@@ -97,6 +97,53 @@ npm run check:links  # builds twice and checks every internal link
 
 ## 6. Publishing
 
-Not set up yet. The next step adds a GitHub Actions workflow that publishes
-the site to GitHub Pages, with the exact GitHub settings to click. Until then
-the site lives only on your computer.
+The site lives at https://amanparnami.github.io. GitHub publishes it from the
+`master` branch, using the workflow in `.github/workflows/publish.yml`. The
+workflow runs the checks from section 5 first. If one fails, the live site
+stays as it was.
+
+### The first time
+
+Do these in order. Changing the setting before merging matters: without it,
+GitHub would try to serve the source files and the live site would break.
+
+1. Push the branch: `git push -u origin new-site`
+2. Mark the old site with a release, so it can be found again. On GitHub, open
+   **Releases → Draft a new release**, create the tag `old-site` with
+   **Target** set to `master`, and publish it.
+3. On GitHub, open the repository, then **Settings → Pages**. Under **Build
+   and deployment**, set **Source** to **GitHub Actions**. The current site
+   stays up until the next publish.
+4. Open a pull request from `new-site` into `master`. Wait for the
+   **Publish site / build** check to turn green.
+5. Merge the pull request. This publishes the new site.
+6. Open the **Actions** tab and wait for **Publish site** to finish, then
+   visit the site.
+
+### After that
+
+1. Commit your change and push it to `master`:
+
+   ```bash
+   git switch master
+   git pull
+   git add -A
+   git commit -m "Add a post about marbles"
+   git push
+   ```
+
+2. The **Actions** tab shows progress. A red cross means a check failed; click
+   it to read why.
+
+To publish again without a change, open **Actions → Publish site → Run
+workflow**.
+
+### Going back
+
+- **Undo a later change:** on GitHub, open its pull request and click
+  **Revert**, or run `git revert <commit>` and push. The earlier version is
+  published again.
+- **Look at the old site's files:** open the `old-site` release.
+- **Bring back the old site:** revert the first pull request, then set
+  **Settings → Pages → Source** to **Deploy from a branch**, with `master` and
+  `/ (root)`.
