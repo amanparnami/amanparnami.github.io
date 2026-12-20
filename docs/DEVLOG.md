@@ -18,6 +18,8 @@ evidence for the acceptance checklist.
   would break.
 - The new site is not live yet: content updates come first. Before the merge,
   the old site on `master` gets a release so it can be found again.
+- Releases use semantic versioning: the old site is v1.0.0, the new one goes
+  live as v2.0.0.
 
 ### Checks
 The workflow's commands pass in a clean copy on Node 26. A broken link and a

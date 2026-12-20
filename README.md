@@ -108,9 +108,8 @@ Do these in order. Changing the setting before merging matters: without it,
 GitHub would try to serve the source files and the live site would break.
 
 1. Push the branch: `git push -u origin new-site`
-2. Mark the old site with a release, so it can be found again. On GitHub, open
-   **Releases → Draft a new release**, create the tag `old-site` with
-   **Target** set to `master`, and publish it.
+2. Check that the old site has its release, **v1.0.0**, so it can be found
+   again. The tag `v1.0.0` points at the last commit of the old site.
 3. On GitHub, open the repository, then **Settings → Pages**. Under **Build
    and deployment**, set **Source** to **GitHub Actions**. The current site
    stays up until the next publish.
@@ -138,12 +137,23 @@ GitHub would try to serve the source files and the live site would break.
 To publish again without a change, open **Actions → Publish site → Run
 workflow**.
 
+### Version numbers
+
+Releases follow semantic versioning, `vMAJOR.MINOR.PATCH`. For this site:
+
+- **Major:** a redesign. The old site is `v1.0.0`; this one goes live as
+  `v2.0.0`.
+- **Minor:** a new page, section or feature, such as `v2.1.0`.
+- **Patch:** a fix or small wording change, such as `v2.1.1`.
+
+New posts and projects don't need a release of their own.
+
 ### Going back
 
 - **Undo a later change:** on GitHub, open its pull request and click
   **Revert**, or run `git revert <commit>` and push. The earlier version is
   published again.
-- **Look at the old site's files:** open the `old-site` release.
+- **Look at the old site's files:** open the `v1.0.0` release.
 - **Bring back the old site:** revert the first pull request, then set
   **Settings → Pages → Source** to **Deploy from a branch**, with `master` and
   `/ (root)`.
